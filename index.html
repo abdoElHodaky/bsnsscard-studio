@@ -14,8 +14,18 @@
 <meta name="twitter:title" content="Card Studio — Design a Digital Business Card"/>
 <meta name="twitter:description" content="Live color generation, role-linked themes, resume import, and QR sharing — all in the browser, no install."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:opsz,ital,wght@9..144,0,300;9..144,1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
-<noscript><link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:opsz,ital,wght@9..144,0,300;9..144,1,700&display=swap" rel="stylesheet"/></noscript>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://api.fontshare.com"/>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin/>
+<!-- Three independent requests on purpose. Cabinet Grotesk is a Fontshare typeface, not a Google Fonts one,
+     and a single Google request that names an unknown family (or lists variable axes out of alphabetical
+     order) is rejected whole - which used to take DM Mono and Fraunces down with it. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,700&display=swap" rel="stylesheet"/></noscript>
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<noscript><link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&display=swap" rel="stylesheet"/></noscript>
 <style>/* ══ DESIGN-PRO-MAX · KAOPU · ux-pilot · 8-Skill Color System ══════
    VARIANCE:9 · MOTION:7 · DENSITY:3 · Dynamic color system
    WOW#1:spotlight · WOW#2:tilt · WOW#3:QR reveal · CLEVER:typing */
@@ -363,6 +373,31 @@ body{
 .lay-band{display:none}
 /* fade out, swap the arrangement while invisible, fade back in */
 #cardShell.layout-out .face{opacity:0}
+
+/* ═══ PNG EXPORT ═══
+   Export renders a flattened, offscreen COPY of the card (never the live,
+   3D-flipping one): one face at a time, no tilt/scale/shadow, square corners.
+   The host sits far off-screen rather than display:none because it needs real
+   layout. */
+.export-host{position:fixed;left:-30000px;top:0;pointer-events:none}
+.export-bleed{display:block;width:max-content;box-sizing:content-box}
+#cardShell.exporting{opacity:1!important;animation:none!important;transform:none!important;margin:0;width:var(--card-w)!important;height:var(--card-h)!important}
+#cardShell.exporting,#cardShell.exporting *{animation:none!important;transition:none!important}
+#cardShell.exporting .scene{perspective:none;width:100%;height:100%}
+#cardShell.exporting .scene::after{display:none}
+#cardShell.exporting .bcard{transform:none!important;transform-style:flat;width:100%;height:100%}
+#cardShell.exporting .face{position:absolute;inset:0;transform:none!important;backface-visibility:visible;-webkit-backface-visibility:visible;border-radius:0;box-shadow:none;opacity:1!important}
+#cardShell.exporting.exp-front .bk,#cardShell.exporting.exp-back .front{display:none}
+#cardShell.exporting .fqr-tip{display:none}
+/* Bleed: the Split band is a tinted block that touches the card edge, so it must
+   run on into the bleed margin as well; otherwise a slightly off-centre cut leaves
+   an untinted sliver. --bleed is 0px for a plain trim-size export, so these are
+   no-ops then. Faces stop clipping so the extended band can show. */
+#cardShell.exporting .face{overflow:visible}
+#cardShell.exporting[data-layout="split"]:not(.vertical) .front .lay-band{left:calc(var(--bleed,0px) * -1);top:calc(var(--bleed,0px) * -1);bottom:calc(var(--bleed,0px) * -1);width:calc(var(--band-w) + var(--bleed,0px))}
+#cardShell.exporting[data-layout="split"].vertical .front .lay-band{left:calc(var(--bleed,0px) * -1);right:calc(var(--bleed,0px) * -1);top:calc(var(--bleed,0px) * -1);height:calc(var(--band-h) + var(--bleed,0px))}
+#cardShell.exporting[data-layout="split"]:not(.vertical) .bk .b-top{margin:calc(var(--bleed,0px) * -1) 0 calc(var(--bleed,0px) * -1) calc(var(--bleed,0px) * -1);padding:calc(var(--pad-y) + var(--bleed,0px)) 0 calc(var(--pad-y) + var(--bleed,0px)) var(--bleed,0px)}
+#cardShell.exporting[data-layout="split"].vertical .bk .b-top{margin:calc(var(--bleed,0px) * -1) calc(var(--bleed,0px) * -1) 0;padding:calc(var(--pad-y) + var(--bleed,0px)) calc(var(--pad-x) + var(--bleed,0px)) var(--pad-y)}
 
 /* ── Centered ── */
 #cardShell[data-layout="centered"] .front{text-align:center}
@@ -1509,6 +1544,14 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
         <button class="qt"    id="qtVCard" onclick="useVCardQR()" aria-label="Encode a scannable contact card (vCard) instead of a link — scanning saves the contact directly">&#128100; Save Contact</button>
       </div>
       <p class="gen-hint" id="vcardHint" style="margin-top:.4rem;margin-bottom:0" hidden>Scanning this QR saves the contact directly to a phone — built from the Name, Phone, Email &amp; Location above.</p>
+    </div>
+
+    <!-- EXPORT IMAGE -->
+    <div class="csec">
+      <div class="clbl" id="exp-label">Export image</div>
+      <label class="avail-check"><input type="checkbox" id="expBleed" onchange="updateExportHint()"/> Include 0.125 in bleed</label>
+      <button type="button" class="act" id="exportPngBtn" style="margin-top:.5rem;font-size:11px;min-height:36px" onclick="exportCardPng()" aria-label="Export the front and back of the card as PNG images at 300 DPI">&#8595; Export PNG &middot; 300 DPI</button>
+      <p class="gen-hint" id="expHint" style="margin-top:.4rem;margin-bottom:0"></p>
     </div>
 
   </div>
@@ -5159,6 +5202,7 @@ function setOrientation(mode,skipAnimation){
   const hBtn=document.getElementById('orientH'),vBtn=document.getElementById('orientV');
   if(hBtn){hBtn.classList.toggle('on',mode==='landscape');hBtn.setAttribute('aria-checked',mode==='landscape'?'true':'false');}
   if(vBtn){vBtn.classList.toggle('on',mode==='portrait');vBtn.setAttribute('aria-checked',mode==='portrait'?'true':'false');}
+  updateExportHint();
   const specSize=document.getElementById('printSpecSize');
   if(specSize)specSize.textContent=mode==='portrait'?'2 \u00d7 3.5 inch':'3.5 \u00d7 2 inch';
   try{localStorage.setItem(ORIENTATION_KEY,mode);}catch(e){/* ignore */}
@@ -5475,6 +5519,130 @@ function setSocial(sv){
     if(typeof e.url==='string'&&e.url){const b=socialBtn(k);if(b)b.dataset.real=e.url;}
   });
   syncSocialControls();renderSocial();
+}
+
+/* ── PNG EXPORT (300 DPI) ──
+   The card is designed at 140 design-px per inch (490px = 3.5in), so a 300 DPI
+   bitmap is the design rendered at 300/140 times its size. html-to-image
+   (loaded on demand, like pdf.js and mammoth) turns the DOM into an image;
+   everything else here is exact sizing, fonts and the DPI tag. */
+const EXPORT_LIB_URL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js';
+const EXPORT_DPI=300,EXPORT_PX_PER_IN=140,EXPORT_BLEED_IN=.125;
+let EXPORT_BUSY=false,EXPORT_FONT_CSS=null;
+function ensureHtmlToImage(){
+  return window.htmlToImage?Promise.resolve():loadScriptOnce(EXPORT_LIB_URL);
+}
+function exportDims(){
+  const portrait=document.getElementById('cardShell').classList.contains('vertical');
+  const bleedBox=document.getElementById('expBleed');
+  const bleed=!!(bleedBox&&bleedBox.checked);
+  const b=bleed?EXPORT_BLEED_IN*2:0;
+  const inW=(portrait?2:3.5)+b,inH=(portrait?3.5:2)+b;
+  return {portrait:portrait,bleed:bleed,inW:inW,inH:inH,pxW:Math.round(inW*EXPORT_DPI),pxH:Math.round(inH*EXPORT_DPI)};
+}
+function updateExportHint(){
+  const el=document.getElementById('expHint');if(!el)return;
+  const d=exportDims();
+  el.textContent='Front and back as two PNG files, '+d.pxW+' \u00d7 '+d.pxH+' px ('+d.inW+' \u00d7 '+d.inH+' in) at 300 DPI.'+
+    (d.bleed?' The artwork runs 0.125 in past the trim line on every side \u2014 trim to '+(d.portrait?'2 \u00d7 3.5':'3.5 \u00d7 2')+' in.':'');
+}
+function blobToDataUrl(blob){
+  return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsDataURL(blob);});
+}
+/* Fonts: the image is rendered from a standalone SVG, which cannot see the
+   page's web fonts, so every font file has to travel inside it as a data: URI.
+   This reads whichever stylesheets the page links (no hard-coded provider),
+   keeps only the Latin subsets Google splits fonts into (otherwise dozens of
+   files), keeps the first source of each face, and inlines it. A face that
+   fails to fetch is dropped rather than failing the export. */
+function fetchFontFaceCss(cssUrl){
+  return fetch(cssUrl).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(css){
+    const blocks=css.match(/(?:\/\*[^*]*\*\/\s*)?@font-face\s*\{[^}]*\}/g)||[];
+    const wanted=blocks.filter(function(b){
+      const tag=/\/\*\s*([\w-]+)\s*\*\//.exec(b);
+      return !tag||tag[1]==='latin'||tag[1]==='latin-ext';
+    });
+    return Promise.all(wanted.map(function(block){
+      const src=/url\(\s*(['"]?)([^)'"]+)\1\s*\)/.exec(block);
+      if(!src)return '';
+      const abs=new URL(src[2].indexOf('//')===0?'https:'+src[2]:src[2],cssUrl).href;
+      return fetch(abs).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob();}).then(blobToDataUrl).then(function(data){
+        return block.replace(/src\s*:[^;}]*/,'src:url('+data+')').replace(/\/\*[^*]*\*\//g,'');
+      }).catch(function(){return '';});
+    }));
+  }).then(function(list){return list.join('\n');}).catch(function(){return '';});
+}
+function buildExportFontCss(){
+  if(EXPORT_FONT_CSS)return EXPORT_FONT_CSS;
+  const hrefs=[];
+  document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){if(l.href&&hrefs.indexOf(l.href)<0)hrefs.push(l.href);});
+  EXPORT_FONT_CSS=Promise.all(hrefs.map(fetchFontFaceCss)).then(function(parts){return parts.join('\n');});
+  return EXPORT_FONT_CSS;
+}
+/* canvas.toBlob writes no density, so a "300 DPI" PNG would open at 72/96 in
+   image software. A pHYs chunk (pixels per metre) right after IHDR fixes that. */
+const CRC_TABLE=(function(){const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function setPngDpi(bytes,dpi){
+  const IHDR_END=33; // 8-byte signature + 25-byte IHDR chunk
+  const ppm=Math.round(dpi/0.0254);
+  const chunk=new Uint8Array(21),dv=new DataView(chunk.buffer);
+  dv.setUint32(0,9);
+  chunk.set([0x70,0x48,0x59,0x73],4); // "pHYs"
+  dv.setUint32(8,ppm);dv.setUint32(12,ppm);chunk[16]=1; // unit: metre
+  dv.setUint32(17,crc32(chunk.subarray(4,17)));
+  const out=new Uint8Array(bytes.length+21);
+  out.set(bytes.subarray(0,IHDR_END),0);out.set(chunk,IHDR_END);out.set(bytes.subarray(IHDR_END),IHDR_END+21);
+  return out;
+}
+function dataUrlToBytes(url){
+  const bin=atob(url.split(',')[1]),out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function downloadBlob(name,blob){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1500);
+}
+async function exportCardPng(){
+  if(EXPORT_BUSY)return;
+  EXPORT_BUSY=true;
+  const btn=document.getElementById('exportPngBtn');
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');}
+  showToast('Preparing export\u2026');
+  let host=null;
+  try{
+    await ensureHtmlToImage();
+    const fontCss=await buildExportFontCss();
+    const dims=exportDims();
+    const shell=document.getElementById('cardShell');
+    const bleedPx=dims.bleed?EXPORT_BLEED_IN*EXPORT_PX_PER_IN:0;
+    host=document.createElement('div');host.className='export-host';host.setAttribute('aria-hidden','true');
+    const wrap=document.createElement('div');wrap.className='export-bleed';wrap.style.padding=bleedPx+'px';
+    const copy=shell.cloneNode(true);
+    copy.classList.add('exporting');copy.classList.remove('orientation-changing','layout-out');
+    copy.style.setProperty('--bleed',bleedPx+'px');
+    wrap.appendChild(copy);host.appendChild(wrap);document.body.appendChild(host);
+    const nameField=document.getElementById('iName');
+    const base=(((nameField&&nameField.value)||'card').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'card')+(dims.bleed?'-bleed':'');
+    for(const side of ['front','back']){
+      copy.classList.toggle('exp-front',side==='front');copy.classList.toggle('exp-back',side==='back');
+      // the bleed margin continues the face's own background so no white edge shows after trimming
+      const cs=getComputedStyle(copy.querySelector(side==='front'?'.face.front':'.face.bk'));
+      wrap.style.backgroundColor=cs.backgroundColor;wrap.style.backgroundImage=cs.backgroundImage;
+      const dataUrl=await window.htmlToImage.toPng(wrap,{canvasWidth:dims.pxW,canvasHeight:dims.pxH,pixelRatio:1,fontEmbedCSS:fontCss,cacheBust:false,skipAutoScale:true});
+      downloadBlob(base+'-'+side+'.png',new Blob([setPngDpi(dataUrlToBytes(dataUrl),EXPORT_DPI)],{type:'image/png'}));
+      await new Promise(function(r){setTimeout(r,300);}); // browsers throttle back-to-back downloads
+    }
+    showToast('Exported front and back \u2014 '+dims.pxW+' \u00d7 '+dims.pxH+' px at 300 DPI','success');
+  }catch(err){
+    showToast('Export failed \u2014 '+((err&&err.message)||'could not render the card')+'. Check your connection and try again.','error');
+  }finally{
+    if(host&&host.parentNode)host.parentNode.removeChild(host);
+    EXPORT_BUSY=false;
+    if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');}
+  }
 }
 
 function fillSampleData(){
@@ -6193,6 +6361,7 @@ window.addEventListener('load',function(){
   loadCustomTemplates();
   refreshOverriddenTemplatePreviews();
   syncSocialControls();renderSocial();
+  updateExportHint();
   setLogo('backend');
   buildCoolors();
   buildRoleSuggestions();
