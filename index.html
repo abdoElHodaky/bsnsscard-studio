@@ -373,6 +373,60 @@ body{
 .lay-band{display:none}
 /* fade out, swap the arrangement while invisible, fade back in */
 #cardShell.layout-out .face{opacity:0}
+/* ═══ TEXTURE ═══
+   A pattern laid over the background and under the content. It is a mask: only
+   the pattern's alpha is used and the colour is the card's own text colour, so
+   it follows any theme, palette or Flip-mode change with no extra work. Sits at
+   the same layer as the guide lines, which every content wrapper is above. */
+.tex{display:none;position:absolute;inset:0;pointer-events:none;z-index:var(--z-base);
+  background-color:var(--card-text-primary);
+  opacity:calc(var(--tex-int,.5) * var(--tex-max,.2));
+  -webkit-mask-image:var(--tex-mask);mask-image:var(--tex-mask);
+  -webkit-mask-size:var(--tex-size,160px 160px);mask-size:var(--tex-size,160px 160px);
+  -webkit-mask-repeat:repeat;mask-repeat:repeat}
+#cardShell[data-texture="grain"] .tex,#cardShell[data-texture="grid"] .tex,
+#cardShell[data-texture="dots"] .tex,#cardShell[data-texture="lines"] .tex{display:block}
+/* the grain's filter reference is written url%28%23n%29, not url(#n): a literal ) inside a CSS url() makes the PNG
+   export's url() scanner stop early, truncating the mask so the grain exported as a solid haze */
+#cardShell[data-texture="grain"]{--tex-size:160px 160px;--tex-max:.5;--tex-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 -.45'/></filter><rect width='160' height='160' filter='url%28%23n%29'/></svg>") }
+#cardShell[data-texture="grid"]{--tex-size:28px 28px;--tex-max:.22;--tex-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M28 .5H0M.5 0V28' fill='none' stroke='black' stroke-width='1'/></svg>") }
+#cardShell[data-texture="dots"]{--tex-size:14px 14px;--tex-max:.35;--tex-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><circle cx='7' cy='7' r='1.1' fill='black'/></svg>") }
+#cardShell[data-texture="lines"]{--tex-size:10px 10px;--tex-max:.18;--tex-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><path d='M-2 2L2 -2M0 10L10 0M8 12L12 8' fill='none' stroke='black' stroke-width='1'/></svg>") }
+/* "Flat in print & export" - screen preview keeps the texture */
+@media print{#cardShell[data-flat="1"] .tex{display:none!important}}
+#cardShell.exporting[data-flat="1"] .tex{display:none!important}
+.tex-int-row{display:flex;justify-content:space-between;font-family:var(--M);font-size:11px;color:var(--c-ink2)}
+.tex-range{width:100%;accent-color:var(--c-au);margin:.3rem 0 .15rem;cursor:pointer}
+.tex-range:focus-visible{outline:2px solid var(--c-au);outline-offset:3px}
+/* ═══ TEXT SIZE ═══
+   The card is drawn at 490px for a 3.5in card, so on paper every design pixel
+   is ~0.514pt: the 6.5px labels print at 3.3pt and the 8.5px contact values at
+   4.4pt, which is hard to read in the hand. "Print-safe" raises them (labels to
+   9px = 4.6pt, role 9.75px = 5pt, contact values 11px = 5.7pt). It applies on
+   screen too, so the preview, print and export always agree. Standard is
+   untouched. The social handle cap grows with the type or the long LinkedIn
+   handle would be cut off with an ellipsis. */
+#cardShell[data-textsize="print"] .avail,
+#cardShell[data-textsize="print"] .f-lbl,
+#cardShell[data-textsize="print"] .f-loc,
+#cardShell[data-textsize="print"] .b-tag,
+#cardShell[data-textsize="print"] .b-soc,
+#cardShell[data-textsize="print"] .b-sl{font-size:9px}
+#cardShell[data-textsize="print"] .f-role{font-size:9.75px}
+/* the label column is min-width:24px, which fits "MAIL" at 6.5px but not at 9px: it spilled over and pushed that row's value 4px right of the others */
+#cardShell[data-textsize="print"] .f-lbl{min-width:34px}
+#cardShell[data-textsize="print"] .f-val,
+#cardShell[data-textsize="print"] .b-url{font-size:11px}
+#cardShell[data-textsize="print"] .b-sv{font-size:10px}
+/* a stat is a unit: if the row runs out of room whole stats wrap, never the words inside one */
+#cardShell[data-textsize="print"] .b-stat{white-space:nowrap}
+#cardShell.vertical[data-textsize="print"] .b-bottom{column-gap:10px}
+/* centred portrait: the pill (absolute, top-right) now meets the centred monogram, so stack it beneath */
+#cardShell[data-layout="centered"].vertical[data-textsize="print"] .front .f-top{flex-direction:column;align-items:center;gap:6px}
+#cardShell[data-layout="centered"].vertical[data-textsize="print"] .front .avail{position:static}
+#cardShell[data-textsize="print"] .b-soc-h{max-width:210px}
+#cardShell[data-textsize="print"] .b-soc-i{width:10px;height:10px}
+#cardShell[data-textsize="print"] .avail-dot{width:6px;height:6px}
 
 /* ═══ PNG EXPORT ═══
    Export renders a flattened, offscreen COPY of the card (never the live,
@@ -449,14 +503,14 @@ body{
 #cardShell[data-layout="split"].vertical .front{grid-template-columns:1fr auto;grid-template-rows:var(--band-h) 1fr auto}
 #cardShell[data-layout="split"].vertical .front .lay-band{left:0;right:0;top:0;height:var(--band-h);border-bottom:1px solid rgba(var(--card-glow),.28)}
 #cardShell[data-layout="split"].vertical .front .mono{grid-column:1;grid-row:1;justify-self:start;align-self:start;margin:var(--pad-y) 0 0 var(--pad-x)}
-#cardShell[data-layout="split"].vertical .front .avail{grid-column:1;grid-row:1;justify-self:start;align-self:end;margin:0 0 var(--pad-y) var(--pad-x)}
+#cardShell[data-layout="split"].vertical .front .avail{grid-column:1;grid-row:1;justify-self:start;align-self:end;margin:0 0 var(--pad-y) var(--pad-x);max-width:calc(100% - var(--pad-x))}
 #cardShell[data-layout="split"].vertical .front .fqr-tip{left:auto;right:0;transform:none}
 #cardShell[data-layout="split"].vertical .front .fqw{grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0 var(--pad-x) 0 0}
 #cardShell[data-layout="split"].vertical .front .f-mid{grid-column:1 / -1;grid-row:2;align-self:center;padding:0 var(--pad-x)}
 #cardShell[data-layout="split"].vertical .front .f-contacts{grid-column:1 / -1;grid-row:3;width:auto;padding:0 var(--pad-x) var(--pad-y)}
 #cardShell[data-layout="split"].vertical .bk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}
 #cardShell[data-layout="split"].vertical .bk .b-top{grid-column:1;grid-row:1;border-bottom:1px solid rgba(var(--card-glow),.28);padding:var(--pad-y) var(--pad-x)}
-#cardShell[data-layout="split"].vertical .bk .b-mid{grid-column:1;grid-row:2;align-self:center}
+#cardShell[data-layout="split"].vertical .bk .b-mid{grid-column:1;grid-row:2;align-self:center;padding:0 var(--pad-x)}
 #cardShell[data-layout="split"].vertical .bk .b-bottom{grid-column:1;grid-row:3;margin:0;padding:0 var(--pad-x) var(--pad-y)}
 .b-bottom{display:flex;gap:16px;z-index:var(--z-card);margin-bottom:4px}
 .b-stat{text-align:center}
@@ -1035,6 +1089,7 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
   .resume-drop{min-height:44px}
   .resume-field-use{min-height:34px}
   .avail-check{min-height:44px}
+  .tex-range{height:44px}
   .orient-btn{min-height:52px}
   .theme-switch{transform:scale(1.1)}
   .share-menu button{min-height:44px}
@@ -1141,6 +1196,7 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
         <div class="face front" onclick="sp(event)">
           <div class="lay-band" aria-hidden="true"></div>
           <div class="gv"><div class="gl h g1"></div><div class="gl h g2"></div><div class="gl v g3"></div><div class="gl v g4"></div></div>
+          <div class="tex" aria-hidden="true"></div>
           <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
           <div class="f-top">
             <div class="mono" id="fMono" aria-hidden="true">AE</div>
@@ -1172,6 +1228,7 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
         <!-- BACK -->
         <div class="face bk" onclick="sp(event)">
           <div class="gv"><div class="gl h g1"></div><div class="gl h g2"></div><div class="gl v g3"></div><div class="gl v g4"></div></div>
+          <div class="tex" aria-hidden="true"></div>
           <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
           <div class="b-top">
             <div class="b-tag">Scan to connect</div>
@@ -1267,6 +1324,34 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
         </button>
       </div>
       <p class="gen-hint" style="margin-top:.4rem;margin-bottom:0">How the card is arranged. Works with either card shape, and with any palette.</p>
+    </div>
+
+    <!-- TEXTURE -->
+    <div class="csec">
+      <div class="clbl" id="tex-label">Texture</div>
+      <div class="orient-toggle" role="radiogroup" aria-labelledby="tex-label">
+        <button type="button" class="orient-btn avail-seg on" id="texNone" onclick="setTextureType('none')" role="radio" aria-checked="true">None</button>
+        <button type="button" class="orient-btn avail-seg" id="texGrain" onclick="setTextureType('grain')" role="radio" aria-checked="false">Grain</button>
+        <button type="button" class="orient-btn avail-seg" id="texGrid" onclick="setTextureType('grid')" role="radio" aria-checked="false">Grid</button>
+        <button type="button" class="orient-btn avail-seg" id="texDots" onclick="setTextureType('dots')" role="radio" aria-checked="false">Dots</button>
+        <button type="button" class="orient-btn avail-seg" id="texLines" onclick="setTextureType('lines')" role="radio" aria-checked="false">Lines</button>
+      </div>
+      <div id="texOptsWrap" class="reveal" style="margin-top:.5rem"><div class="reveal-inner">
+        <div class="tex-int-row"><label for="texInt">Intensity</label><output id="texIntOut" for="texInt">50%</output></div>
+        <input type="range" class="tex-range" id="texInt" min="0" max="100" step="5" value="50" oninput="onTextureIntensity()"/>
+        <label class="avail-check"><input type="checkbox" id="texFlat" onchange="onTextureFlat()"/> Flat in print &amp; export</label>
+      </div></div>
+      <p class="gen-hint" style="margin-top:.4rem;margin-bottom:0">A pattern in the card's own text colour, so it follows every theme and palette. Tick Flat to leave it out of printed and exported files and keep ink coverage low.</p>
+    </div>
+
+    <!-- TEXT SIZE -->
+    <div class="csec">
+      <div class="clbl" id="ts-label">Text size</div>
+      <div class="orient-toggle" role="radiogroup" aria-labelledby="ts-label">
+        <button type="button" class="orient-btn avail-seg on" id="tsStandard" onclick="setTextSize('standard')" role="radio" aria-checked="true">Standard</button>
+        <button type="button" class="orient-btn avail-seg" id="tsPrint" onclick="setTextSize('print')" role="radio" aria-checked="false">Print-safe</button>
+      </div>
+      <p class="gen-hint" id="tsHint" style="margin-top:.4rem;margin-bottom:0"></p>
     </div>
 
     <!-- THEME -->
@@ -4617,6 +4702,8 @@ function saveCurrentAsRole(){
     availability:getAvailability(),
     social:getSocial(),
     layout:CUR_LAYOUT,
+    texture:getTexture(),
+    textSize:CUR_TEXTSIZE,
     content:{
       name:(document.getElementById('iName')||{}).value||'',
       email:(document.getElementById('iEmail')||{}).value||'',
@@ -4655,6 +4742,8 @@ function applyCustomRole(key){
   if(roleObj.availability)setAvailability(roleObj.availability);
   if(roleObj.social)setSocial(roleObj.social);
   if(roleObj.layout)setLayout(roleObj.layout);
+  if(roleObj.texture)setTexture(roleObj.texture);
+  if(roleObj.textSize)setTextSize(roleObj.textSize);
   showRoleSuggestion('custom',roleObj.label);
   showToast('Applied role: '+roleObj.label,'success');
 }
@@ -5645,6 +5734,82 @@ async function exportCardPng(){
   }
 }
 
+/* ── TEXTURE ── none / grain / grid / dots / lines, an intensity, and whether to
+   leave it out of print and export. The patterns themselves are CSS keyed off
+   #cardShell[data-texture]; this is state, the picker, and the saved preference. */
+const TEXTURE_KEY='cardStudio.texture';
+const TEXTURES=['none','grain','grid','dots','lines'];
+let TEX={type:'none',int:50,flat:false};
+function applyTexture(){
+  const shell=document.getElementById('cardShell');
+  if(!shell)return;
+  shell.setAttribute('data-texture',TEX.type);
+  shell.style.setProperty('--tex-int',String(TEX.int/100));
+  if(TEX.flat)shell.setAttribute('data-flat','1');else shell.removeAttribute('data-flat');
+  TEXTURES.forEach(function(k){
+    const b=document.getElementById('tex'+k.charAt(0).toUpperCase()+k.slice(1));
+    if(b){b.classList.toggle('on',k===TEX.type);b.setAttribute('aria-checked',k===TEX.type?'true':'false');}
+  });
+  const r=document.getElementById('texInt');if(r&&String(r.value)!==String(TEX.int))r.value=TEX.int;
+  const o=document.getElementById('texIntOut');if(o)o.textContent=TEX.int+'%';
+  const f=document.getElementById('texFlat');if(f)f.checked=TEX.flat;
+  reveal(document.getElementById('texOptsWrap'),TEX.type!=='none');
+}
+function setTexture(t){
+  t=t||{};
+  const n=Number(t.int);
+  TEX={type:TEXTURES.indexOf(t.type)>=0?t.type:'none',int:isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):50,flat:!!t.flat};
+  try{localStorage.setItem(TEXTURE_KEY,JSON.stringify(TEX));}catch(e){/* ignore */}
+  applyTexture();
+}
+function getTexture(){return {type:TEX.type,int:TEX.int,flat:TEX.flat};}
+function setTextureType(type){setTexture({type:type,int:TEX.int,flat:TEX.flat});}
+function onTextureIntensity(){
+  const r=document.getElementById('texInt');
+  setTexture({type:TEX.type,int:r?r.value:TEX.int,flat:TEX.flat});
+}
+function onTextureFlat(){
+  const f=document.getElementById('texFlat');
+  setTexture({type:TEX.type,int:TEX.int,flat:!!(f&&f.checked)});
+}
+function loadTexture(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(TEXTURE_KEY)||'null');}catch(e){/* ignore */}
+  setTexture(saved);
+}
+
+/* ── TEXT SIZE ── standard / print-safe. The sizes are CSS keyed off
+   #cardShell[data-textsize]; this is the state, the buttons, the saved choice
+   and a hint that states what the setting means on paper (design px * 252/490
+   = printed pt, the same for portrait: 280px = 2in = 144pt). */
+const TEXTSIZE_KEY='cardStudio.textSize';
+const TEXTSIZE_PX={standard:{label:6.5,value:8.5},print:{label:9,value:11}};
+const PT_PER_DESIGN_PX=252/490;
+let CUR_TEXTSIZE='standard';
+function setTextSize(v){
+  v=v==='print'?'print':'standard';
+  CUR_TEXTSIZE=v;
+  const shell=document.getElementById('cardShell');
+  if(shell)shell.setAttribute('data-textsize',v);
+  [['standard','tsStandard'],['print','tsPrint']].forEach(function(pair){
+    const b=document.getElementById(pair[1]);
+    if(b){b.classList.toggle('on',pair[0]===v);b.setAttribute('aria-checked',pair[0]===v?'true':'false');}
+  });
+  const hint=document.getElementById('tsHint');
+  if(hint){
+    const px=TEXTSIZE_PX[v];
+    hint.textContent=(v==='print'?'Raised so ':'Drawn for the on-screen preview, so ')+'on a 3.5 in card the contact details print at about '+
+      (px.value*PT_PER_DESIGN_PX).toFixed(1)+' pt and the smallest labels at about '+(px.label*PT_PER_DESIGN_PX).toFixed(1)+' pt'+
+      (v==='print'?'. Applies to the preview, print and export alike.':'. Try Print-safe if that is too small to read.');
+  }
+  try{localStorage.setItem(TEXTSIZE_KEY,v);}catch(e){/* ignore */}
+}
+function loadTextSize(){
+  let saved='standard';
+  try{saved=localStorage.getItem(TEXTSIZE_KEY)||'standard';}catch(e){/* ignore */}
+  setTextSize(saved);
+}
+
 function fillSampleData(){
   const data=generateFakeData();
   const iName=document.getElementById('iName');
@@ -5726,6 +5891,8 @@ function loadTpl(key,el){
   if(t.availability)setAvailability(t.availability);
   if(t.social)setSocial(t.social);
   if(t.layout)setLayout(t.layout);
+  if(t.texture)setTexture(t.texture);
+  if(t.textSize)setTextSize(t.textSize);
   // Apply colors: a custom/generated palette stored via "Update this
   // template" takes priority over the theme reference, since that's what
   // was actually last saved for this template — otherwise fall back to
@@ -5801,7 +5968,9 @@ function updateExistingTemplate(key){
     qr:(document.getElementById('iQR')||{}).value||existing.qr,
     availability:getAvailability(),
     social:getSocial(),
-    layout:CUR_LAYOUT
+    layout:CUR_LAYOUT,
+    texture:getTexture(),
+    textSize:CUR_TEXTSIZE
   });
   const matchKey=typeof findMatchingThemeKey==='function'?findMatchingThemeKey():null;
   if(matchKey){
@@ -5850,7 +6019,9 @@ function saveCurrentAsTemplate(){
     qr:(document.getElementById('iQR')||{}).value||CUR,
     availability:getAvailability(),
     social:getSocial(),
-    layout:CUR_LAYOUT
+    layout:CUR_LAYOUT,
+    texture:getTexture(),
+    textSize:CUR_TEXTSIZE
   };
   const matchKey=typeof findMatchingThemeKey==='function'?findMatchingThemeKey():null;
   if(matchKey){
@@ -6037,6 +6208,8 @@ function saveTpl(){
     availability:getAvailability(),
     social:getSocial(),
     layout:CUR_LAYOUT,
+    texture:getTexture(),
+    textSize:CUR_TEXTSIZE,
     savedAt:new Date().toISOString()
   };
   const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
@@ -6087,6 +6260,8 @@ function loadTplFile(input){
       setAvailability(d.availability);
       setSocial(d.social);
       setLayout(d.layout||'classic');
+      setTexture(d.texture);
+      setTextSize(d.textSize);
       live();showToast('Template loaded — colors, logo & shape restored!','success');
     }catch(err){showToast('Invalid template file','error');}
   };
@@ -6344,6 +6519,8 @@ window.CardDesigner={
   availability:{get:getAvailability,set:setAvailability},
   social:{get:getSocial,set:setSocial},
   layout:{get:function(){return CUR_LAYOUT;},set:setLayout},
+  texture:{get:getTexture,set:setTexture},
+  textSize:{get:function(){return CUR_TEXTSIZE;},set:setTextSize},
   qr:{share:shareQR,copyLink:copyQRLink,downloadImage:downloadQRImage,open:openModal}
 };
 
@@ -6355,6 +6532,8 @@ window.addEventListener('load',function(){
   scaleCard();
   loadOrientation();
   loadLayout();
+  loadTexture();
+  loadTextSize();
   loadChromeTheme();
   updateTemplateActionsUI();
   refreshOverriddenThemeDots();
