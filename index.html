@@ -265,6 +265,8 @@ body{
 .avail-check{display:flex;align-items:center;gap:.55rem;min-height:36px;cursor:pointer;font-family:var(--M);font-size:11px;color:var(--c-ink2)}
 .avail-check input{width:16px;height:16px;accent-color:var(--c-au);cursor:pointer;flex-shrink:0}
 .avail-check input:focus-visible{outline:2px solid var(--c-au);outline-offset:2px}
+.avail-check input:disabled{cursor:default}
+.avail-check:has(input:disabled){opacity:.5;cursor:default}
 .mono{
   width:38px;height:38px;border-radius:50%;
   border:1px solid var(--card-border);
@@ -1635,6 +1637,7 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
     <div class="csec">
       <div class="clbl" id="exp-label">Export image</div>
       <label class="avail-check"><input type="checkbox" id="expBleed" onchange="updateExportHint()"/> Include 0.125 in bleed</label>
+      <label class="avail-check"><input type="checkbox" id="expMarks" onchange="updateExportHint()" disabled/> Add crop marks (needs bleed)</label>
       <button type="button" class="act" id="exportPngBtn" style="margin-top:.5rem;font-size:11px;min-height:36px" onclick="exportCardPng()" aria-label="Export the front and back of the card as PNG images at 300 DPI">&#8595; Export PNG &middot; 300 DPI</button>
       <p class="gen-hint" id="expHint" style="margin-top:.4rem;margin-bottom:0"></p>
     </div>
@@ -5617,23 +5620,40 @@ function setSocial(sv){
    everything else here is exact sizing, fonts and the DPI tag. */
 const EXPORT_LIB_URL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js';
 const EXPORT_DPI=300,EXPORT_PX_PER_IN=140,EXPORT_BLEED_IN=.125;
+/* crop marks: a white margin round the bleed, marks start 0.1875in out from each trim corner (so never inside
+   the 0.125in bleed) and run 0.125in; the margin leaves ~0.06in clear beyond the end of the mark */
+const EXPORT_SLUG_IN=.25,EXPORT_MARK_OFFSET_IN=.1875,EXPORT_MARK_LEN_IN=.125;
 let EXPORT_BUSY=false,EXPORT_FONT_CSS=null;
 function ensureHtmlToImage(){
   return window.htmlToImage?Promise.resolve():loadScriptOnce(EXPORT_LIB_URL);
 }
 function exportDims(){
   const portrait=document.getElementById('cardShell').classList.contains('vertical');
-  const bleedBox=document.getElementById('expBleed');
+  const bleedBox=document.getElementById('expBleed'),marksBox=document.getElementById('expMarks');
   const bleed=!!(bleedBox&&bleedBox.checked);
+  const marks=bleed&&!!(marksBox&&marksBox.checked); // marks only mean something with bleed
   const b=bleed?EXPORT_BLEED_IN*2:0;
-  const inW=(portrait?2:3.5)+b,inH=(portrait?3.5:2)+b;
-  return {portrait:portrait,bleed:bleed,inW:inW,inH:inH,pxW:Math.round(inW*EXPORT_DPI),pxH:Math.round(inH*EXPORT_DPI)};
+  const artPxW=Math.round(((portrait?2:3.5)+b)*EXPORT_DPI),artPxH=Math.round(((portrait?3.5:2)+b)*EXPORT_DPI);
+  const slugPx=marks?Math.round(EXPORT_SLUG_IN*EXPORT_DPI):0;
+  const pxW=artPxW+2*slugPx,pxH=artPxH+2*slugPx;
+  return {portrait:portrait,bleed:bleed,marks:marks,slugPx:slugPx,artPxW:artPxW,artPxH:artPxH,pxW:pxW,pxH:pxH,inW:pxW/EXPORT_DPI,inH:pxH/EXPORT_DPI};
+}
+function drawCropMarks(ctx,left,top,right,bottom){
+  const off=EXPORT_MARK_OFFSET_IN*EXPORT_DPI,len=EXPORT_MARK_LEN_IN*EXPORT_DPI;
+  ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();
+  [[left,-1],[right,1]].forEach(function(xd){[[top,-1],[bottom,1]].forEach(function(yd){
+    // one mark level with the trim edge and one in line with it, each pointing away from the card
+    ctx.moveTo(xd[0]+xd[1]*off,yd[0]);ctx.lineTo(xd[0]+xd[1]*(off+len),yd[0]);
+    ctx.moveTo(xd[0],yd[0]+yd[1]*off);ctx.lineTo(xd[0],yd[0]+yd[1]*(off+len));
+  });});
+  ctx.stroke();
 }
 function updateExportHint(){
   const el=document.getElementById('expHint');if(!el)return;
   const d=exportDims();
   el.textContent='Front and back as two PNG files, '+d.pxW+' \u00d7 '+d.pxH+' px ('+d.inW+' \u00d7 '+d.inH+' in) at 300 DPI.'+
-    (d.bleed?' The artwork runs 0.125 in past the trim line on every side \u2014 trim to '+(d.portrait?'2 \u00d7 3.5':'3.5 \u00d7 2')+' in.':'');
+    (d.bleed?' The artwork runs 0.125 in past the trim line on every side'+(d.marks?', with crop marks in the white margin':'')+' \u2014 trim to '+(d.portrait?'2 \u00d7 3.5':'3.5 \u00d7 2')+' in.':'');
+  const mk=document.getElementById('expMarks');if(mk)mk.disabled=!d.bleed;
 }
 function blobToDataUrl(blob){
   return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsDataURL(blob);});
@@ -5720,7 +5740,20 @@ async function exportCardPng(){
       // the bleed margin continues the face's own background so no white edge shows after trimming
       const cs=getComputedStyle(copy.querySelector(side==='front'?'.face.front':'.face.bk'));
       wrap.style.backgroundColor=cs.backgroundColor;wrap.style.backgroundImage=cs.backgroundImage;
-      const dataUrl=await window.htmlToImage.toPng(wrap,{canvasWidth:dims.pxW,canvasHeight:dims.pxH,pixelRatio:1,fontEmbedCSS:fontCss,cacheBust:false,skipAutoScale:true});
+      const opts={canvasWidth:dims.artPxW,canvasHeight:dims.artPxH,pixelRatio:1,fontEmbedCSS:fontCss,cacheBust:false,skipAutoScale:true};
+      let dataUrl;
+      if(dims.marks){
+        // artwork (trim + bleed) centred on a white canvas, marks drawn at the trim corners in the margin
+        const art=await window.htmlToImage.toCanvas(wrap,opts);
+        const out=document.createElement('canvas');out.width=dims.pxW;out.height=dims.pxH;
+        const ctx=out.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,out.width,out.height);
+        ctx.drawImage(art,dims.slugPx,dims.slugPx);
+        const edge=dims.slugPx+EXPORT_BLEED_IN*EXPORT_DPI;
+        drawCropMarks(ctx,edge,edge,dims.pxW-edge,dims.pxH-edge);
+        dataUrl=out.toDataURL('image/png');
+      }else{
+        dataUrl=await window.htmlToImage.toPng(wrap,opts);
+      }
       downloadBlob(base+'-'+side+'.png',new Blob([setPngDpi(dataUrlToBytes(dataUrl),EXPORT_DPI)],{type:'image/png'}));
       await new Promise(function(r){setTimeout(r,300);}); // browsers throttle back-to-back downloads
     }
