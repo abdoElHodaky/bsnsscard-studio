@@ -45,7 +45,7 @@
   /* Fixed UI palette (not dynamically changed) */
   --c-bg:#09090d; --c-bg2:#0f0f14; --c-bg3:#16161d; --c-bg4:#1e1e27;
   --c-border:#1f1f2a; --c-brd2:#2a2a38; --c-brd3:#363648;
-  --c-ink:#ede8df; --c-ink2:#b8b0a4; --c-ink3:#988f86; --c-ink4:#847a71;
+  --c-ink:#ede8df; --c-ink2:#b8b0a4; --c-ink3:#988f86; --c-ink4:#8f857b; --c-au-text:#bc9052; --c-on-au:#09090d;
   --c-au:#bc9052; --c-au3:#816032; --c-au4:#b08345;
   --c-ind:#4a5ce0; --c-ok:#3a9e68; --c-warn:#c07228; --c-err:#d86e6e;
   --c-au-rgb:188,144,82; --c-ok-rgb:58,158,104;
@@ -62,18 +62,18 @@
   :root{
     --c-bg:#f7f4ee; --c-bg2:#f1ece2; --c-bg3:#e9e2d4; --c-bg4:#ddd3bf;
     --c-border:#e2d9c8; --c-brd2:#cfc2a8; --c-brd3:#b8a888;
-    --c-ink:#1c1a17; --c-ink2:#3a352c; --c-ink3:#5c5347; --c-ink4:#7d7264;
+    --c-ink:#1c1a17; --c-ink2:#3a352c; --c-ink3:#5c5347; --c-ink4:#6a5f51; --c-au-text:#745418; --c-on-au:#1c1a17;
   }
 }
 html.chrome-light{
   --c-bg:#f7f4ee; --c-bg2:#f1ece2; --c-bg3:#e9e2d4; --c-bg4:#ddd3bf;
   --c-border:#e2d9c8; --c-brd2:#cfc2a8; --c-brd3:#b8a888;
-  --c-ink:#1c1a17; --c-ink2:#3a352c; --c-ink3:#5c5347; --c-ink4:#7d7264;
+  --c-ink:#1c1a17; --c-ink2:#3a352c; --c-ink3:#5c5347; --c-ink4:#6a5f51; --c-au-text:#745418; --c-on-au:#1c1a17;
 }
 html.chrome-dark{
   --c-bg:#09090d; --c-bg2:#0f0f14; --c-bg3:#16161d; --c-bg4:#1e1e27;
   --c-border:#1f1f2a; --c-brd2:#2a2a38; --c-brd3:#363648;
-  --c-ink:#ede8df; --c-ink2:#b8b0a4; --c-ink3:#988f86; --c-ink4:#847a71;
+  --c-ink:#ede8df; --c-ink2:#b8b0a4; --c-ink3:#988f86; --c-ink4:#8f857b; --c-au-text:#bc9052; --c-on-au:#09090d;
 }
 :root{
 
@@ -579,7 +579,7 @@ body{
 }
 .theme-switch input:checked ~ .ts-track .ts-thumb{transform:translateX(20px);background:var(--c-au)}
 .theme-switch input:focus-visible ~ .ts-track{outline:2px solid var(--c-au);outline-offset:2px}
-.ctrl-brand{font-family:var(--M);font-size:10px;color:var(--c-au);letter-spacing:3px;text-transform:uppercase}
+.ctrl-brand{font-family:var(--M);font-size:10px;color:var(--c-au-text);letter-spacing:3px;text-transform:uppercase}
 .ctrl-title{font-size:19px;font-weight:900;color:var(--c-ink);letter-spacing:-1px;margin-top:3px;line-height:1.1}
 .ctrl-body{
   padding:1.1rem 1.4rem;display:flex;flex-direction:column;gap:1.1rem;
@@ -824,7 +824,7 @@ body{
 .orient-btn svg{color:var(--c-ink4);transition:color .23s}
 .orient-btn:hover{background:var(--c-bg4);color:var(--c-ink2)}
 .orient-btn:active{transform:scale(.97)}
-.orient-btn.on{background:rgba(var(--c-au-rgb),.1);color:var(--c-au3)}
+.orient-btn.on{background:rgba(var(--c-au-rgb),.1);color:var(--c-au-text)}
 .orient-btn.on svg{color:var(--c-au)}
 .orient-btn:focus-visible{outline:2px solid var(--c-au);outline-offset:-2px}
 
@@ -909,7 +909,7 @@ body{
 .a-scan{background:linear-gradient(135deg,#1d8e50,#22b060);border-color:transparent;color:#020d06;font-weight:700}
 .a-scan:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 20px rgba(var(--c-ok-rgb),.35)}
 .a-scan:active{transform:scale(.98)}
-.a-print{background:var(--c-au);border-color:var(--c-au);color:var(--c-bg)}
+.a-print{background:var(--c-au);border-color:var(--c-au);color:var(--c-on-au)}
 .a-print:hover{background:var(--au-300);transform:translateY(-1px)}
 .a-save,.a-reset{background:none;border-color:var(--c-border);color:var(--c-ink2)}
 .a-save:hover,.a-reset:hover{border-color:var(--c-au4);color:var(--c-au)}
@@ -1187,7 +1187,8 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
 <div class="app">
 
 <!-- STAGE -->
-<div class="stage" id="stage">
+<div class="stage" id="stage" role="main">
+    <h1 class="sr-only">Card Studio &mdash; digital business card designer</h1>
   <div class="stage-lbl">Live Preview &mdash; click card to flip &middot; click QR to scan</div>
 
   <div id="cardShell">
@@ -1215,9 +1216,9 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
           </div>
           <div class="f-bottom">
             <div class="f-contacts">
-              <div class="f-row"><span class="f-lbl" aria-label="Website">web</span><span class="f-val" id="fWeb">github.com/abdoElHodaky</span></div>
-              <div class="f-row"><span class="f-lbl" aria-label="Email">mail</span><span class="f-val" id="fEmail">abdo_elhodaky@yahoo.com</span></div>
-              <div class="f-row"><span class="f-lbl" aria-label="Phone">tel</span><span class="f-val" id="fPhone">+20 114 189 4373</span></div>
+              <div class="f-row"><span class="f-lbl"><span aria-hidden="true">web</span><span class="sr-only">Website</span></span><span class="f-val" id="fWeb">github.com/abdoElHodaky</span></div>
+              <div class="f-row"><span class="f-lbl"><span aria-hidden="true">mail</span><span class="sr-only">Email</span></span><span class="f-val" id="fEmail">abdo_elhodaky@yahoo.com</span></div>
+              <div class="f-row"><span class="f-lbl"><span aria-hidden="true">tel</span><span class="sr-only">Phone</span></span><span class="f-val" id="fPhone">+20 114 189 4373</span></div>
               <div class="f-loc" id="fLoc">Gharbia, Egypt &middot; open to remote</div>
             </div>
             <div class="fqw">
@@ -1254,12 +1255,12 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
   </div>
 
   <div class="sfooter">
-    <div class="flip-hint" onclick="flipCard()" role="button" tabindex="0" aria-label="Flip card to see back face">Click card or tap to flip</div>
+    <div class="flip-hint" onclick="flipCard()" role="button" tabindex="0" aria-label="Click card or tap to flip, to see the back face">Click card or tap to flip</div>
     <div class="qr-bar" role="status" aria-live="polite" aria-atomic="true">
       <div class="qdot" id="qdot"></div>
       <span id="qtxt">QR ready &middot; Pure JS &middot; Offline &middot; Error correction H</span>
     </div>
-    <div class="print-spec" aria-label="Print specification">
+    <div class="print-spec" role="group" aria-label="Print specification">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="1"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
       Print spec: <strong id="printSpecSize">3.5 &times; 2 inch</strong> &middot; 300 DPI &middot; Standard business card
     </div>
@@ -1286,7 +1287,7 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
 
     <!-- SHUFFLE ALL -->
     <div class="csec">
-      <button type="button" class="gen-btn" style="width:100%" onclick="shuffleAll()" aria-label="Randomize name, contact info, QR target, role, and color palette all at once">
+      <button type="button" class="gen-btn" style="width:100%" onclick="shuffleAll()" aria-label="Shuffle Everything: randomize name, contact info, QR target, role, and color palette all at once">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>
         Shuffle Everything
       </button>
@@ -1542,7 +1543,7 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
 
       <button class="act" id="saveRoleBtn" style="margin-top:.6rem;font-size:11px;min-height:36px" onclick="saveCurrentAsRole()" aria-label="Save the current role, its colors, and card content together as a reusable role">+ Save as new role</button>
       <div class="role-recent-lbl" id="savedRolesLbl" hidden>Your saved roles</div>
-      <div class="role-suggestions" id="savedRoles" role="listbox" aria-labelledby="savedRolesLbl"></div>
+      <div class="role-suggestions" id="savedRoles"></div>
     </div>
 
     <!-- RESUME IMPORT — infer role/title from an uploaded resume -->
@@ -1649,10 +1650,10 @@ button:focus-visible,.act:focus-visible,.tdot:focus-visible,.qt:focus-visible{
     <button class="act a-print" onclick="window.print()"><span>Print / Export PDF</span><span class="a-arr">&#8250;</span></button>
     <button class="act a-save"  onclick="saveTpl()"><span>Save Template</span><span class="a-arr">&#8250;</span></button>
     <button class="act a-reset" onclick="loadTpl('backend',document.querySelectorAll('.tpl')[0])"><span>Reset to Default</span><span class="a-arr">&#8250;</span></button>
-    <label class="a-load" tabindex="0" aria-label="Load saved template JSON file">
+    <div class="a-load" role="button" tabindex="0" onclick="document.getElementById('tplFileInput').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('tplFileInput').click();}">
       <span>Load Template JSON</span><span class="a-arr">&#8250;</span>
-      <input type="file" accept=".json" style="display:none" onchange="loadTplFile(this)"/>
-    </label>
+    </div>
+    <input type="file" id="tplFileInput" accept=".json" style="display:none" onchange="loadTplFile(this)"/>
   </div>
 </div>
 
@@ -4758,6 +4759,14 @@ function removeCustomRole(key,el){
   const wrap=document.getElementById('savedRoles');
   const lbl=document.getElementById('savedRolesLbl');
   if(wrap&&lbl)reveal(lbl,wrap.children.length>0);
+  syncSavedRolesA11y();
+}
+/* an empty role="listbox" is invalid (it requires option children), so the list is only a listbox while it has saved roles */
+function syncSavedRolesA11y(){
+  const wrap=document.getElementById('savedRoles');
+  if(!wrap)return;
+  if(wrap.children.length){wrap.setAttribute('role','listbox');wrap.setAttribute('aria-labelledby','savedRolesLbl');}
+  else{wrap.removeAttribute('role');wrap.removeAttribute('aria-labelledby');}
 }
 function renderSavedRole(roleObj,delayMs){
   const wrap=document.getElementById('savedRoles');
@@ -4787,6 +4796,7 @@ function renderSavedRole(roleObj,delayMs){
   row.addEventListener('click',function(){applyCustomRole(roleObj.key);});
   row.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();applyCustomRole(roleObj.key);}});
   wrap.appendChild(row);
+  syncSavedRolesA11y();
 }
 function loadSavedRoles(){
   readSavedRoles().forEach(function(roleObj,i){renderSavedRole(roleObj,i*40);});
@@ -6598,11 +6608,14 @@ window.addEventListener('load',function(){
   if(shell){
     shell.addEventListener('mousemove',onShellMove);
     shell.addEventListener('mouseleave',onShellLeave);
-    shell.setAttribute('tabindex','0');
-    shell.setAttribute('role','button');
-    shell.setAttribute('aria-label','Business card — press Enter or Space to flip');
-    shell.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();flipCard();}
+    // The card is not itself a button: it contains the QR buttons, and a button inside a
+    // button is invalid. The keyboard / screen-reader way to flip is the "tap to flip"
+    // button right below it, which previously had a click handler but no key handler.
+    shell.setAttribute('role','group');
+    shell.setAttribute('aria-label','Business card preview');
+    const flipHintEl=document.querySelector('.flip-hint');
+    if(flipHintEl)flipHintEl.addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();flipCard();}
     });
   }
 
